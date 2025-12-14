@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Gift Matcher 2024 - Find Your Perfect Gift!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d2f 0%, #1a5c48 25%, #0a3d2f 50%, #1a5c48 75%, #0a3d2f 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1.5rem;
+            opacity: 0.8;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a8e6cf;
+            margin-bottom: 20px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.8s ease;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .intro-text {
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #ffcc00;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #4cd3c2;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        @media (min-width: 600px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background-color: rgba(76, 211, 194, 0.3);
+            border-color: #4cd3c2;
+            box-shadow: 0 0 10px rgba(76, 211, 194, 0.5);
+        }
+        
+        .button {
+            display: block;
+            background: linear-gradient(to right, #ff3366, #ff9933);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 30px auto;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(255, 51, 102, 0.4);
+        }
+        
+        .button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(255, 51, 102, 0.6);
+        }
+        
+        .button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .loading-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #ffcc00;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+        
+        .loader:before {
+            content: '';
+            box-sizing: border-box;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 6px solid transparent;
+            border-top-color: #ff3366;
+            border-bottom-color: #ff3366;
+            animation: spin 1.5s linear infinite;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-title {
+            font-size: 2.2rem;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+        
+        .gift-name {
+            font-size: 2.5rem;
+            color: #ff3366;
+            margin: 20px 0;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(255, 51, 102, 0.7);
+            animation: pulse 2s infinite;
+        }
+        
+        .gift-description {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .gift-image {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: #ffcc00;
+            border: 5px solid #ffcc00;
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.7);
+        }
+        
+        .disclaimer {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 30px;
+            text-align: center;
+            font-style: italic;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 15px;
+        }
+        
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .share-button {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+        
+        .share-button:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4cd3c2, #ffcc00);
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #aaa;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .santa-hat {
+            position: absolute;
+            top: -30px;
+            right: 20px;
+            font-size: 4rem;
+            color: #ff3366;
+            transform: rotate(25deg);
+            z-index: 3;
+            filter: drop-shadow(0 0 10px rgba(255, 51, 102, 0.7));
+        }
+    </style>
+</head>
+<body>
+    <div class="santa-hat">🎅</div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-gift"></i> Christmas Gift Matcher 2024</h1>
+            <p class="subtitle">Discover your PERFECT Christmas gift with our advanced AI matching system!</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        
+        <!-- Introduction Section -->
+        <div class="section active" id="introSection">
+            <div class="intro-text">
+                <p>Welcome to the <strong>World's Most Advanced Christmas Gift Matching System</strong>! 🎄</p>
+                <p>Our sophisticated AI will analyze your personality through a series of questions to determine the <strong>perfect Christmas gift</strong> just for you!</p>
+                <p>This revolutionary technology has matched <strong>over 1 million people</strong> with their ideal gifts with 99.7% accuracy!</p>
+            </div>
+            <button class="button" id="startBtn">Begin Gift Matching Analysis</button>
+        </div>
+        
+        <!-- Quiz Section -->
+        <div class="section" id="quizSection">
+            <div id="question1" class="question-container">
+                <div class="question">1. What's your favorite Christmas activity?</div>
+                <div class="options">
+                    <div class="option" data-value="a">Decorating the Christmas tree</div>
+                    <div class="option" data-value="b">Baking Christmas cookies</div>
+                    <div class="option" data-value="c">Watching Christmas movies</div>
+                    <div class="option" data-value="d">Singing Christmas carols</div>
+                </div>
+            </div>
+            
+            <div id="question2" class="question-container hidden">
+                <div class="question">2. How do you prefer to spend Christmas Eve?</div>
+                <div class="options">
+                    <div class="option" data-value="a">With family at home</div>
+                    <div class="option" data-value="b">At a festive party with friends</div>
+                    <div class="option" data-value="c">Volunteering to help others</div>
+                    <div class="option" data-value="d">Quietly reflecting on the year</div>
+                </div>
+            </div>
+            
+            <div id="question3" class="question-container hidden">
+                <div class="question">3. What's your favorite Christmas treat?</div>
+                <div class="options">
+                    <div class="option" data-value="a">Gingerbread cookies</div>
+                    <div class="option" data-value="b">Eggnog</div>
+                    <div class="option" data-value="c">Fruitcake</div>
+                    <div class="option" data-value="d">Peppermint candy canes</div>
+                </div>
+            </div>
+            
+            <div id="question4" class="question-container hidden">
+                <div class="question">4. Which Christmas character do you relate to most?</div>
+                <div class="options">
+                    <div class="option" data-value="a">Santa Claus - generous and jolly</div>
+                    <div class="option" data-value="b">Rudolph - unique and leads the way</div>
+                    <div class="option" data-value="c">The Grinch - values solitude but has a good heart</div>
+                    <div class="option" data-value="d">Frosty the Snowman - brings joy to children</div>
+                </div>
+            </div>
+            
+            <div id="question5" class="question-container hidden">
+                <div class="question">5. What's your ideal Christmas temperature?</div>
+                <div class="options">
+                    <div class="option" data-value="a">Snowy and freezing, perfect for a fire</div>
+                    <div class="option" data-value="b">Cool and crisp, ideal for winter walks</div>
+                    <div class="option" data-value="c">Warm enough for outdoor activities</div>
+                    <div class="option" data-value="d">I live in the Southern Hemisphere - it's summer!</div>
+                </div>
+            </div>
+            
+            <button class="button" id="nextBtn" disabled>Next Question</button>
+        </div>
+        
+        <!-- Loading Section -->
+        <div class="section" id="loadingSection">
+            <div class="loading-container">
+                <div class="loader"></div>
+                <div class="loading-text" id="loadingText">Analyzing your responses with our AI system...</div>
+            </div>
+        </div>
+        
+        <!-- Result Section -->
+        <div class="section" id="resultSection">
+            <div class="result-container">
+                <h2 class="result-title">Your Perfect Christmas Gift Is...</h2>
+                <div class="gift-image">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <div class="gift-name" id="giftName">Loading...</div>
+                <div class="gift-description" id="giftDescription"></div>
+                
+                <div class="share-buttons">
+                    <div class="share-button" id="shareTwitter">
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                    <div class="share-button" id="shareFacebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </div>
+                    <div class="share-button" id="shareWhatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                </div>
+                
+                <button class="button" id="restartBtn">Try Again With Different Answers</button>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <p><strong>Disclaimer:</strong> This Christmas Gift Matcher is for entertainment purposes only. The "AI analysis" is completely randomized and results are meant to be humorous. No actual gift-giving is guaranteed or implied. Merry Christmas! 🎄</p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Christmas Prank System 2024 | Made with <i class="fas fa-heart" style="color:#ff3366"></i> for holiday fun</p>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const introSection = document.getElementById('introSection');
+        const quizSection = document.getElementById('quizSection');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultSection = document.getElementById('resultSection');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressBar = document.getElementById('progressBar');
+        const loadingText = document.getElementById('loadingText');
+        const giftName = document.getElementById('giftName');
+        const giftDescription = document.getElementById('giftDescription');
+        
+        // Share buttons
+        const shareTwitter = document.getElementById('shareTwitter');
+        const shareFacebook = document.getElementById('shareFacebook');
+        const shareWhatsapp = document.getElementById('shareWhatsapp');
+        
+        // Quiz state
+        let currentQuestion = 1;
+        let userAnswers = [];
+        const totalQuestions = 5;
+        
+        // Gift options (the prank gifts)
+        const gifts = [
+            {
+                name: "A LIFETIME SUPPLY OF FRUITCAKE",
+                description: "Based on our analysis, you have been matched with an eternal supply of the most controversial Christmas dessert! Our AI detected your deep appreciation for tradition and resilience. You'll receive 52 fruitcakes per year, delivered monthly, for the rest of your life. Re-gifting is highly encouraged!",
+                emoji: "🍰"
+            },
+            {
+                name: "A PERSONALIZED CHRISTMAS CAROLER",
+                description: "Our sophisticated algorithm determined that you need more Christmas music in your life! You'll receive a visit from a professional caroler who will sing Christmas songs outside your window every evening from December 1st to January 6th. Earplugs not included.",
+                emoji: "🎤"
+            },
+            {
+                name: "AN 'ELF ON THE SHELF' SURVEILLANCE SYSTEM",
+                description: "Our AI detected your need for constant festive supervision! You'll receive 12 elf dolls that will be strategically placed around your home to monitor your behavior 24/7 from Thanksgiving to Christmas. Motion-activated and equipped with AI to report directly to Santa.",
+                emoji: "🧝"
+            },
+            {
+                name: "A REINDEER POOP REPLICA KIT",
+                description: "Based on your love for authentic Christmas experiences, our system matched you with this unique gift! Create realistic reindeer droppings to sprinkle on your lawn Christmas morning. Includes 500 pieces, a 'Reindeer Landing Zone' sign, and an instruction booklet.",
+                emoji: "💩"
+            },
+            {
+                name: "A 24-HOUR CHRISTMAS MOVIE MARATHON",
+                description: "Our analysis shows you can't get enough of holiday films! You'll receive a personalized 24-hour Christmas movie marathon streamed directly to all your devices simultaneously. Includes every Hallmark Christmas movie ever made, played on a continuous loop from Christmas Eve to Christmas Day.",
+                emoji: "🎬"
+            },
+            {
+                name: "A MYSTERY GIFT THAT MIGHT BE A LUMP OF COAL",
+                description: "Our AI couldn't quite determine if you've been naughty or nice this year! You'll receive a beautifully wrapped gift that has a 50/50 chance of containing either a genuine lump of coal or a $100 gift card. The suspense is part of the gift!",
+                emoji: "🎁"
+            },
+            {
+                name: "CHRISTMAS TREE WATER PERFUME",
+                description: "Our sophisticated algorithm detected your deep love for the authentic scent of Christmas! This exclusive eau de toilette captures the essence of week-old Christmas tree water. Notes of pine needles, stagnant water, and a hint of electrical fire from overheated Christmas lights.",
+                emoji: "🌲"
+            },
+            {
+                name: "A TINSEL SUBSCRIPTION SERVICE",
+                description: "Based on your answers, you can never have enough tinsel! You'll receive a monthly delivery of 5 pounds of premium tinsel in alternating colors. By next Christmas, every surface of your home will sparkle! Warning: May cause vacuum cleaner breakdowns.",
+                emoji: "✨"
+            }
+        ];
+        
+        // Create snowflakes
+        function createSnowflakes() {
+            const container = document.querySelector('.container');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = `${Math.random() * 100}%`;
+                snowflake.style.top = `${Math.random() * 100}%`;
+                snowflake.style.fontSize = `${Math.random() * 1 + 0.5}rem`;
+                snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+                snowflake.style.animation = `fall ${Math.random() * 10 + 10}s linear infinite`;
+                container.appendChild(snowflake);
+            }
+            
+            // Add CSS for falling animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    0% { transform: translateY(-100px) rotate(0deg); }
+                    100% { transform: translateY(100vh) rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Initialize the app
+        function init() {
+            createSnowflakes();
+            updateProgressBar();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+            
+            // Option selection
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionContainer = this.closest('.question-container');
+                    questionContainer.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // Store the answer
+                    const questionId = questionContainer.id;
+                    const questionNumber = parseInt(questionId.replace('question', ''));
+                    userAnswers[questionNumber - 1] = this.getAttribute('data-value');
+                    
+                    // Enable next button
+                    nextBtn.disabled = false;
+                });
+            });
+            
+            // Share buttons
+            shareTwitter.addEventListener('click', shareOnTwitter);
+            shareFacebook.addEventListener('click', shareOnFacebook);
+            shareWhatsapp.addEventListener('click', shareOnWhatsapp);
+        }
+        
+        // Start the quiz
+        function startQuiz() {
+            introSection.classList.remove('active');
+            quizSection.classList.add('active');
+            document.getElementById(`question${currentQuestion}`).classList.remove('hidden');
+            updateProgressBar();
+        }
+        
+        // Move to next question
+        function nextQuestion() {
+            // Hide current question
+            document.getElementById(`question${currentQuestion}`).classList.add('hidden');
+            currentQuestion++;
+            
+            if (currentQuestion <= totalQuestions) {
+                // Show next question
+                document.getElementById(`question${currentQuestion}`).classList.remove('hidden');
+                nextBtn.disabled = true;
+                updateProgressBar();
+            } else {
+                // All questions answered, show loading
+                quizSection.classList.remove('active');
+                loadingSection.classList.add('active');
+                simulateAnalysis();
+            }
+        }
+        
+        // Simulate AI analysis with funny loading messages
+        function simulateAnalysis() {
+            const messages = [
+                "Analyzing your responses with our AI system...",
+                "Consulting Santa's Naughty/Nice list...",
+                "Checking compatibility with available gifts...",
+                "Consulting with elves in the workshop...",
+                "Running final calculations...",
+                "Cross-referencing with previous years' data...",
+                "Generating your perfect gift match..."
+            ];
+            
+            let messageIndex = 0;
+            const messageInterval = setInterval(() => {
+                loadingText.textContent = messages[messageIndex];
+                messageIndex++;
+                
+                if (messageIndex >= messages.length) {
+                    clearInterval(messageInterval);
+                    setTimeout(showResult, 1500);
+                }
+            }, 800);
+        }
+        
+        // Show the result (the prank gift)
+        function showResult() {
+            loadingSection.classList.remove('active');
+            resultSection.classList.add('active');
+            
+            // Randomly select a gift
+            const randomGiftIndex = Math.floor(Math.random() * gifts.length);
+            const selectedGift = gifts[randomGiftIndex];
+            
+            // Update the gift display
+            giftName.textContent = selectedGift.name;
+            giftDescription.textContent = selectedGift.description;
+            document.querySelector('.gift-image i').textContent = selectedGift.emoji;
+            
+            // Update progress bar to 100%
+            progressBar.style.width = '100%';
+        }
+        
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestion = 1;
+            userAnswers = [];
+            
+            // Reset UI
+            resultSection.classList.remove('active');
+            introSection.classList.add('active');
+            
+            // Reset questions
+            document.querySelectorAll('.question-container').forEach((container, index) => {
+                if (index === 0) {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                }
+                
+                // Clear selections
+                container.querySelectorAll('.option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+            });
+            
+            // Reset buttons
+            nextBtn.disabled = true;
+            updateProgressBar();
+        }
+        
+        // Update progress bar
+        function updateProgressBar() {
+            let progress = 0;
+            
+            if (introSection.classList.contains('active')) {
+                progress = 0;
+            } else if (quizSection.classList.contains('active')) {
+                progress = (currentQuestion / totalQuestions) * 80;
+            } else if (loadingSection.classList.contains('active')) {
+                progress = 90;
+            } else if (resultSection.classList.contains('active')) {
+                progress = 100;
+            }
+            
+            progressBar.style.width = `${progress}%`;
+        }
+        
+        // Share functions
+        function shareOnTwitter() {
+            const text = `I just discovered my perfect Christmas gift is "${giftName.textContent}"! Find yours too! 🎄`;
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+        
+        function shareOnFacebook() {
+            const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(`My perfect Christmas gift is ${giftName.textContent}!`)}`;
+            window.open(url, '_blank');
+        }
+        
+        function shareOnWhatsapp() {
+            const text = `I just discovered my perfect Christmas gift is "${giftName.textContent}"! Find yours here: ${window.location.href}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+  </html>
